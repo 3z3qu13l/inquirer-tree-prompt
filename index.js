@@ -1,4 +1,5 @@
-import { createPrompt, useState, useEffect, useKeypress, usePagination, usePrefix, useRef, isEnterKey, isUpKey, isDownKey, isSpaceKey, isTabKey } from '@inquirer/core';
+import { createPrompt, useState, useEffect, useKeypress, usePrefix, useRef, isEnterKey, isUpKey, isDownKey, isSpaceKey, isTabKey } from '@inquirer/core';
+import { useListPrompt } from '@inquirer/core/list';
 import figures from 'figures';
 import colors from 'yoctocolors';
 import { createRoot, prepareNode, flattenTree, toggleSelection, isLeaf, valueFor, shortFor, nameFor } from './lib/tree.js';
@@ -44,7 +45,6 @@ export const treePrompt = createPrompt((config, done) => {
     const items = flattenTree(rootRef.current);
 
     if (!items.includes(activeRef.current)) activeRef.current = items[0] ?? null;
-    const activeIndex = Math.max(items.indexOf(activeRef.current), 0);
 
     const finish = async (answer) => {
         setStatus('answered');
@@ -172,7 +172,7 @@ export const treePrompt = createPrompt((config, done) => {
     }
     const separator = loop !== false ? `\n${SEPARATOR}` : '';
 
-    // usePagination counts lines, not items, so a multi line item takes several
+    // The pagination counts lines, not items, so a multi line item takes several
     // rows off the page. Cap the page to what the terminal can display, keeping
     // room for the header, the separator and the line the cursor rests on:
     // otherwise the terminal scrolls and the active item ends up out of sight.
@@ -182,11 +182,14 @@ export const treePrompt = createPrompt((config, done) => {
         ? Math.max(1, Math.min(pageSize, rows - reserved))
         : pageSize;
 
-    // Hooks must be called unconditionally, hence the placeholder.
-    const page = usePagination({
-        items: items.length > 0 ? items : [PLACEHOLDER],
-        active: activeIndex,
-        renderItem({ item, isActive }) {
+    // Hooks must be called unconditionally, hence the placeholder. The tree
+    // keeps its own navigation: useListPrompt only paginates. The list is
+    // rebuilt on every render, so initialActive points it at the active node.
+    const nodes = items.length > 0 ? items : [PLACEHOLDER];
+    const { page } = useListPrompt({
+        choices: nodes.map((node) => ({ value: node })),
+        initialActive: (choices) => choices.find((choice) => choice.value === activeRef.current),
+        renderItem({ item: { value: item }, isActive }) {
             const indent = ' '.repeat((item.depth + 1) * 2);
 
             let pfx = item.expandable

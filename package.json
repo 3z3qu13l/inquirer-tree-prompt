@@ -42,7 +42,7 @@
     "yoctocolors": "2.2.0"
   },
   "peerDependencies": {
-    "@inquirer/core": ">=10"
+    "@inquirer/core": ">=13"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
