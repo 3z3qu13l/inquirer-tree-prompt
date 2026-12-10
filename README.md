@@ -10,7 +10,7 @@ Code base forked from [inquirer-tree-prompt](https://github.com/insightfuls/inqu
 npm install @3z3qu13l/inquirer-tree-prompt
 ```
 
-Requires Node.js >= 22 and `@inquirer/core` >= 10 as a peer dependency.
+Requires Node.js >= 22 and `@inquirer/core` >= 13 as a peer dependency.
 
 ### Usage
 The prompt is a standalone `@inquirer/core` prompt: call it directly and await
