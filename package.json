@@ -46,7 +46,7 @@
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
-    "@inquirer/core": "13.0.0",
+    "@inquirer/core": "14.0.0",
     "eslint": "10.15.0",
     "globals": "17.15.0"
   }
