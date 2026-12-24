@@ -54,7 +54,8 @@ export async function render(config, terminal) {
     const frames = [];
     output.on('data', (chunk) => frames.push(chunk.toString()));
 
-    const answer = treePrompt(config, { input, output });
+    const controller = new AbortController();
+    const answer = treePrompt(config, { input, output, signal: controller.signal });
     // Tests that never confirm would otherwise trigger an unhandled rejection.
     answer.catch(() => {});
 
@@ -98,7 +99,7 @@ export async function render(config, terminal) {
             }
         },
         close() {
-            answer.cancel();
+            controller.abort();
             return answer.catch(() => {});
         },
     };
